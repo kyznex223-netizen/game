@@ -4,93 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Неоновый Кликер</title>
+    <script src="/sdk.js"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+        * { box-sizing: border-box; user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #1a1a2e; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0; padding: 20px; min-height: 100vh; overflow-x: hidden; }
 
-        body {
-            background-color: #1a1a2e;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        @keyframes miniShake {
-            0% { transform: translateX(0); }
-            25% { transform: translateX(-2px); }
-            50% { transform: translateX(2px); }
-            75% { transform: translateX(-2px); }
-            100% { transform: translateX(0); }
-        }
+        @keyframes miniShake { 0% { transform: translateX(0); } 25% { transform: translateX(-2px); } 50% { transform: translateX(2px); } 75% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
         .shake-mini { animation: miniShake 0.15s ease-in-out both; }
-
-        @keyframes floatUpFade {
-            0% { opacity: 1; transform: translateY(0) scale(1); }
-            100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
-        }
-        .floating-damage {
-            position: absolute;
-            font-weight: bold;
-            font-size: 24px;
-            pointer-events: none;
-            z-index: 1000;
-            animation: floatUpFade 0.8s ease-out forwards;
-            text-shadow: 2px 2px 4px #000;
-        }
+        @keyframes floatUpFade { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.5); } }
+        .floating-damage { position: absolute; font-weight: bold; font-size: 24px; pointer-events: none; z-index: 1000; animation: floatUpFade 0.8s ease-out forwards; text-shadow: 2px 2px 4px #000; }
         .floating-damage.crit { font-size: 32px; color: #ffcc00; text-shadow: 0 0 10px #ffcc00, 2px 2px 4px #000; }
         .floating-damage.normal { color: #fff; }
+        
+        .ice-blast-anim { animation: iceBlast 0.5s ease-out; }
+        @keyframes iceBlast { 0% { filter: brightness(2) drop-shadow(0 0 50px #00ffff); transform: scale(1.2); } 100% { filter: brightness(1) drop-shadow(0 0 0 #00ffff); transform: scale(1); } }
 
-        .falling-item {
-            position: absolute;
-            top: -100px;
-            font-size: 50px;
-            cursor: pointer;
-            z-index: 500;
-            filter: drop-shadow(0 0 15px currentColor);
-            animation: fallDown 12s linear forwards;
-        }
+        .falling-item { position: absolute; top: -100px; font-size: 50px; cursor: pointer; z-index: 500; filter: drop-shadow(0 0 15px currentColor); animation: fallDown 12s linear forwards; }
+        @keyframes fallDown { 0% { top: -100px; transform: rotate(0deg); } 100% { top: 110vh; transform: rotate(360deg); } }
 
-        @keyframes fallDown {
-            0% { top: -100px; transform: rotate(0deg); }
-            100% { top: 110vh; transform: rotate(360deg); }
-        }
-
-        .game-container {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(0, 255, 204, 0.2);
-            box-shadow: 0 0 30px rgba(0, 255, 204, 0.1);
-            padding: 20px 40px 30px 40px;
-            border-radius: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            max-width: 550px;
-            width: 100%;
-            position: relative;
-            z-index: 10;
-        }
-
+        .game-container { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(0, 255, 204, 0.2); box-shadow: 0 0 30px rgba(0, 255, 204, 0.1); padding: 20px 40px 30px 40px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; max-width: 550px; width: 100%; position: relative; z-index: 10; }
         h1 { color: #00ffcc; text-shadow: 0 0 15px #00ffcc; margin-top: 0; margin-bottom: 10px; text-align: center; }
 
         .volume-container { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; width: 100%; }
-        .volume-container span { font-size: 20px; }
         #volume-slider { -webkit-appearance: none; width: 150px; height: 6px; background: #333; border-radius: 5px; outline: none; }
         #volume-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #00ffcc; cursor: pointer; box-shadow: 0 0 10px #00ffcc; }
 
-        .score-container { font-size: 32px; margin-bottom: 20px; color: #ff007f; text-shadow: 0 0 15px #ff007f; font-weight: bold; }
+        .score-container { font-size: 32px; margin-bottom: 15px; color: #ff007f; text-shadow: 0 0 15px #ff007f; font-weight: bold; }
+        .score-container.negative { color: #ff3333; text-shadow: 0 0 15px #ff3333; }
 
-        .tabs { display: flex; gap: 10px; margin-bottom: 25px; width: 100%; }
-        .tab-btn { flex: 1; background: transparent; color: #00ffcc; border: 2px solid #00ffcc; padding: 12px 0; font-size: 16px; cursor: pointer; border-radius: 8px; transition: 0.3s; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; width: 100%; }
+        .tab-btn { flex: 1; background: transparent; color: #00ffcc; border: 2px solid #00ffcc; padding: 10px 0; font-size: 14px; cursor: pointer; border-radius: 8px; transition: 0.3s; }
         .tab-btn:hover, .tab-btn.active { background: #00ffcc; color: #1a1a2e; box-shadow: 0 0 15px #00ffcc; }
+
+        .skills-container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 15px; min-height: 50px; }
+        .skill-btn {
+            width: 50px; height: 50px; border-radius: 50%; background: #222; border: 2px solid #555;
+            display: flex; justify-content: center; align-items: center; font-size: 24px;
+            cursor: pointer; position: relative; overflow: hidden; transition: 0.2s;
+        }
+        .skill-btn.unlocked { border-color: #00ffcc; box-shadow: 0 0 10px rgba(0, 255, 204, 0.5); }
+        .skill-btn:active { transform: scale(0.9); }
+        .skill-btn.disabled { filter: grayscale(100%); cursor: not-allowed; }
+        .skill-cd {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center;
+            font-size: 14px; font-weight: bold; color: #fff;
+        }
 
         .content-section { display: none; width: 100%; text-align: center; }
         .content-section.active { display: block; }
@@ -103,164 +62,139 @@
         #boss { font-size: 120px; cursor: pointer; transition: transform 0.05s; display: inline-block; margin: 10px 0; position: relative; }
         #boss:active { transform: scale(0.85); }
 
-        .wheel-btn {
-            background: linear-gradient(45deg, #ff007f, #ffcc00);
-            color: #fff;
-            border: none;
-            padding: 15px 30px;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 30px;
-            cursor: pointer;
-            margin-bottom: 20px;
-            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5);
-            transition: 0.3s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-        .wheel-btn:hover:not(:disabled) { transform: scale(1.05); box-shadow: 0 0 30px rgba(255, 0, 127, 0.8); }
-        .wheel-btn:disabled { background: #444; box-shadow: none; cursor: not-allowed; color: #888; }
+        .trial-active-boss { color: #ffcc00 !important; text-shadow: 0 0 20px #ffcc00 !important; animation: pulseGlow 1s infinite alternate; }
+        @keyframes pulseGlow { from { text-shadow: 0 0 10px #ffcc00; } to { text-shadow: 0 0 30px #ffcc00, 0 0 40px #ffcc00; } }
+        .trial-active-emoji { filter: drop-shadow(0 0 20px #ffcc00); animation: floatEmoji 2s infinite ease-in-out; }
+        @keyframes floatEmoji { 0% { transform: translateY(0); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0); } }
+        .trial-hp-bar { background-color: #ffcc00 !important; box-shadow: 0 0 15px #ffcc00; }
 
-        .stats { font-size: 16px; color: #aaa; margin-bottom: 10px; line-height: 1.5; }
+        .action-btn { background: linear-gradient(45deg, #ff007f, #ffcc00); color: #fff; border: none; padding: 15px 20px; font-size: 16px; font-weight: bold; border-radius: 30px; cursor: pointer; margin-bottom: 10px; box-shadow: 0 0 20px rgba(255, 0, 127, 0.5); transition: 0.3s; text-transform: uppercase; width: 100%; }
+        .action-btn:hover:not(:disabled) { transform: scale(1.02); box-shadow: 0 0 30px rgba(255, 0, 127, 0.8); }
+        .action-btn:disabled { background: #444; box-shadow: none; cursor: not-allowed; color: #888; }
+        .ad-btn { background: linear-gradient(45deg, #00ccff, #00ffcc); margin-bottom: 20px; }
+
+        .stats { font-size: 14px; color: #aaa; margin-bottom: 10px; line-height: 1.5; }
         .stats span { color: #00ffcc; font-weight: bold; }
         .stats .sword-stat { color: #ffcc00; }
         .stats .buff-stat { color: #ff007f; font-weight: bold; }
 
-        .shop-item, .quest-item { background: rgba(255, 255, 255, 0.05); padding: 15px; margin-bottom: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; text-align: left; }
+        .shop-item, .quest-item { background: rgba(255, 255, 255, 0.05); padding: 15px; margin-bottom: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; text-align: left; min-height: 75px;}
         .shop-item { border: 1px solid #00ffcc; }
         .quest-item { border: 1px solid #ff007f; }
 
         .shop-item.weapon { border-color: #ffcc00; background: rgba(255, 204, 0, 0.05); }
         .shop-item.weapon .buy-btn { background: #ffcc00; }
-        .shop-item.weapon .buy-btn:hover:not(:disabled) { box-shadow: 0 0 15px #ffcc00; }
-
         .shop-item.crit { border-color: #ff3333; background: rgba(255, 51, 51, 0.05); }
         .shop-item.crit .buy-btn { background: #ff3333; color: white; }
-        .shop-item.crit .buy-btn:hover:not(:disabled) { box-shadow: 0 0 15px #ff3333; }
 
         .buy-btn, .claim-btn { border: none; padding: 10px 15px; font-weight: bold; border-radius: 5px; cursor: pointer; min-width: 110px; transition: 0.2s; color: #1a1a2e; }
         .buy-btn { background: #00ffcc; }
-        .buy-btn:hover:not(:disabled) { box-shadow: 0 0 15px #00ffcc; }
         .claim-btn { background: #ff007f; color: #fff; }
-        .claim-btn:hover:not(:disabled) { box-shadow: 0 0 15px #ff007f; }
         .buy-btn:disabled, .claim-btn:disabled { background: #444; color: #777; cursor: not-allowed; }
 
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(8px); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: #1a1a2e; border: 2px solid #ffcc00; box-shadow: 0 0 40px rgba(255, 204, 0, 0.6); padding: 40px 30px; border-radius: 20px; text-align: center; max-width: 450px; width: 95%; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-        .modal-content h2 { color: #ffcc00; text-shadow: 0 0 20px #ffcc00; font-size: 28px; margin-top: 0; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
-        .modal-content p { font-size: 16px; color: #ddd; margin-bottom: 30px; line-height: 1.5; }
+        .modal-content { background: #1a1a2e; border: 2px solid #ffcc00; box-shadow: 0 0 40px rgba(255, 204, 0, 0.6); padding: 30px; border-radius: 20px; text-align: center; max-width: 450px; width: 95%; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); max-height: 90vh; overflow-y: auto; }
+        .modal-content h2 { color: #ffcc00; text-shadow: 0 0 20px #ffcc00; font-size: 24px; margin-top: 0; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 2px; }
+        .modal-content p { font-size: 15px; color: #ddd; margin-bottom: 20px; line-height: 1.6; text-align: left; }
         .close-btn { background: #ffcc00; color: #1a1a2e; border: none; padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 10px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
-        .close-btn:hover { box-shadow: 0 0 25px #ffcc00; transform: scale(1.05); }
+        .close-btn:hover:not(:disabled) { box-shadow: 0 0 25px #ffcc00; transform: scale(1.05); }
+        .close-btn:disabled { background: #555; color: #888; cursor: not-allowed; }
         @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 
-        /* --- CS:GO СТИЛЬ РУЛЕТКИ --- */
-        .roulette-wrapper {
-            width: 100%;
-            max-width: 400px;
-            margin: 20px auto;
-            position: relative;
-        }
-        .roulette-container {
-            width: 100%;
-            height: 100px;
-            background: #111;
-            border: 2px solid #ff007f;
-            border-radius: 10px;
-            overflow: hidden;
-            position: relative;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
-        }
-        .roulette-strip {
-            display: flex;
-            height: 100%;
-            position: absolute;
-            left: 0;
-            /* transition задается через JS для плавной остановки */
-        }
-        .roulette-item {
-            width: 80px;
-            height: 100px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            border-right: 1px solid rgba(255,255,255,0.1);
-        }
-        /* Маркер по центру (стрелка) */
-        .roulette-marker {
-            position: absolute;
-            top: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-top: 20px solid #ffcc00;
-            z-index: 10;
-            filter: drop-shadow(0 0 5px #ffcc00);
-        }
-        .roulette-marker-bottom {
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 0;
-            height: 0;
-            border-left: 15px solid transparent;
-            border-right: 15px solid transparent;
-            border-bottom: 20px solid #ffcc00;
-            z-index: 10;
-            filter: drop-shadow(0 0 5px #ffcc00);
-        }
+        .roulette-wrapper { width: 100%; max-width: 400px; margin: 20px auto; position: relative; }
+        .roulette-container { width: 100%; height: 100px; background: #111; border: 2px solid #ff007f; border-radius: 10px; overflow: hidden; position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,0.8); }
+        .roulette-strip { display: flex; height: 100%; position: absolute; left: 0; }
+        .roulette-item { width: 80px; height: 100px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 30px; border-right: 1px solid rgba(255,255,255,0.1); }
+        .roulette-marker { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 20px solid #ffcc00; z-index: 10; filter: drop-shadow(0 0 5px #ffcc00); }
+        .roulette-marker-bottom { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-bottom: 20px solid #ffcc00; z-index: 10; filter: drop-shadow(0 0 5px #ffcc00); }
+        #wheel-result-text { font-size: 18px; font-weight: bold; margin-top: 15px; min-height: 40px; line-height: 1.4; }
         
-        #wheel-result-text { font-size: 20px; font-weight: bold; margin-top: 15px; min-height: 30px; }
+        .trial-box { background: rgba(255, 204, 0, 0.1); border: 2px dashed #ffcc00; padding: 20px; border-radius: 15px; margin-top: 10px; }
+
+        .osu-circle {
+            position: fixed; width: 60px; height: 60px; border-radius: 50%;
+            background: radial-gradient(circle, #ff007f, #7a003c); border: 3px solid #fff;
+            box-shadow: 0 0 20px #ff007f; cursor: pointer; z-index: 2000;
+            animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; justify-content: center; align-items: center; font-size: 24px; color: white;
+        }
+        .osu-circle:active { transform: scale(0.8); }
+
+        /* Стили для Орёл или Решка */
+        .coin-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); z-index: 3000; justify-content: center; align-items: center; flex-direction: column; }
+        .coin-btn { padding: 15px 30px; margin: 10px; font-size: 24px; font-weight: bold; border-radius: 15px; cursor: pointer; border: none; transition: 0.2s; }
+        .coin-btn:hover:not(:disabled) { transform: scale(1.1); }
+        .coin-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
     </style>
 </head>
 <body>
 
+    <!-- ИНСТРУКЦИЯ (Обязательная) -->
+    <div id="perks-instruction-modal" class="modal-overlay" style="display: flex;">
+        <div class="modal-content" style="border-color: #ff007f;">
+            <h2 style="color: #ff007f; text-shadow: 0 0 20px #ff007f;">НАГРАДЫ ЗА БОССОВ</h2>
+            <div style="font-size: 13px; line-height: 1.6; color: #ccc; text-align: left; margin-bottom: 20px;">
+                <div>🟢 <b>Слизь:</b> +1000 очков.</div>
+                <div>💀 <b>Скелет:</b> +2000 очков.</div>
+                <div>🧟 <b>Зомби:</b> Пассив: Автоурон +10% навсегда.</div>
+                <div>🐉 <b>Дракон:</b> Актив: "Ярость" (x3 урон 10 сек, КД 5 мин).</div>
+                <div>🤖 <b>Робот:</b> Пассив: 3% шанс лазера (500% урона).</div>
+                <div>😈 <b>Демон:</b> Актив: Мини-игра (5 кругов за 5 сек = -10% ХП босса, раз в 10-15 мин).</div>
+                <div>👽 <b>Инопланетянин:</b> Актив: "х2 Очки" (КД 3 мин).</div>
+                <div>🧊 <b>Ледяной гигант:</b> Пассив: Бьет льдом (2-5% ХП, раз в 5-15 мин).</div>
+                <div>🛡️ <b>Темный рыцарь:</b> Пассив: +50% к урону навсегда.</div>
+            </div>
+            <button id="perks-close-btn" class="close-btn" disabled onclick="closePerksInstruction()">Ждите (3)...</button>
+        </div>
+    </div>
+
+    <!-- Модалка Победы над боссом -->
     <div id="victory-modal" class="modal-overlay">
         <div class="modal-content">
             <h2 id="modal-title">ПОБЕДА!</h2>
             <p id="modal-text">Вы победили босса!</p>
-            <button class="close-btn" onclick="closeModal()">Продолжить</button>
+            <button id="modal-close-btn" class="close-btn" onclick="closeModal()">Продолжить</button>
         </div>
     </div>
 
-    <!-- Модалка Инструкции Колеса -->
+    <!-- Модалка Колеса -->
     <div id="instruction-modal" class="modal-overlay">
         <div class="modal-content" style="border-color: #00ffcc; box-shadow: 0 0 40px rgba(0, 255, 204, 0.6);">
             <h2 style="color: #00ffcc; text-shadow: 0 0 20px #00ffcc;">🎰 Колесо Фортуны</h2>
-            <p style="text-align: left;">
-                Раз в 5 минут вы можете испытать удачу! Проценты считаются от <b>ТЕКУЩЕГО</b> здоровья босса:<br><br>
-                🔴 <b>Красное (55%):</b> Босс лечится на <b>+5% HP</b>.<br>
-                ⚫ <b>Черное (40%):</b> Босс теряет <b>-10% HP</b>.<br>
-                ⚪ <b>Зеро (5%):</b> Босс теряет <b>-50% HP</b>!
+            <p style="text-align: left;">Проценты считаются от <b>МАКСИМАЛЬНОГО</b> HP босса:<br><br>
+                🔴 <b>Красное (55%):</b> Босс лечится на 10% (Вы теряете очки).<br>
+                ⚫ <b>Черное (40%):</b> Босс теряет 15% (Вы получаете очки).<br>
+                ⚪ <b>Зеро (4%):</b> Босс теряет 30-70% (Вы получаете очки).<br>
+                🟡 <b>Золото (1%):</b> Мини-игра "Орел или Решка" (+/- 60% HP).
             </p>
             <button class="close-btn" onclick="closeInstruction()" style="background: #00ffcc;">Понятно</button>
         </div>
     </div>
 
-    <!-- Модалка Колеса -->
     <div id="wheel-modal" class="modal-overlay">
         <div class="modal-content" style="border-color: #ff007f; box-shadow: 0 0 40px rgba(255, 0, 127, 0.6); background: #111;">
             <h2 style="color: #ff007f; text-shadow: 0 0 20px #ff007f; font-size: 24px;">УДАЧА ИСПЫТАНА</h2>
-            
             <div class="roulette-wrapper">
                 <div class="roulette-marker"></div>
-                <div class="roulette-container">
-                    <div class="roulette-strip" id="roulette-strip"></div>
-                </div>
+                <div class="roulette-container"><div class="roulette-strip" id="roulette-strip"></div></div>
                 <div class="roulette-marker-bottom"></div>
             </div>
-
             <div id="wheel-result-text"></div>
-            
             <button class="close-btn" id="wheel-close-btn" onclick="closeWheelModal()" style="display: none; background: #ff007f; color: white; margin-top: 20px;">Забрать</button>
         </div>
     </div>
 
+    <!-- Мини-игра Орел или Решка -->
+    <div id="heads-tails-modal" class="coin-modal">
+        <h1 style="color: #ffcc00; font-size: 40px; text-shadow: 0 0 20px #ffcc00;">ВЫПАЛО ЗОЛОТО! 🟡</h1>
+        <p style="color: #fff; font-size: 18px; margin-bottom: 30px; text-align: center;">Сыграем в "Орел или Решка"?<br>Орел = -60% HP босса и +очки.<br>Решка = +60% HP босса и -очки.</p>
+        <div>
+            <button id="btn-coin-heads" class="coin-btn" style="background: #00ffcc; color: #000;" disabled onclick="playHeadsTails('heads')">🦅 Орел</button>
+            <button id="btn-coin-tails" class="coin-btn" style="background: #ff007f; color: #fff;" disabled onclick="playHeadsTails('tails')">🪙 Решка</button>
+        </div>
+        <button id="btn-coin-cancel" class="coin-btn" style="background: #444; color: #aaa; font-size: 16px; margin-top: 30px;" disabled onclick="cancelHeadsTails()">Отказаться (Забрать 0 очков)</button>
+    </div>
+
+    <!-- Игра -->
     <div class="game-container" id="game-container">
         <h1>Неоновый Кликер</h1>
         
@@ -269,14 +203,18 @@
             <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.3">
         </div>
 
-        <div class="score-container">Очки: <span id="score">0</span></div>
+        <div class="score-container" id="score-container">Очки: <span id="score">0</span></div>
 
         <div class="tabs">
             <button class="tab-btn active" onclick="switchTab('fight', this)">Бой</button>
             <button class="tab-btn" onclick="switchTab('shop', this)">Магазин</button>
             <button class="tab-btn" onclick="switchTab('quests', this)">Задания</button>
+            <button class="tab-btn" onclick="switchTab('trials', this)">Испытания</button>
         </div>
 
+        <div class="skills-container" id="skills-container"></div>
+
+        <!-- Вкладка Бой -->
         <div id="fight" class="content-section active">
             <div id="boss-name">Уровень 1: Слизь</div>
             <div class="hp-bar-container">
@@ -285,25 +223,31 @@
             </div>
             <div id="boss" onclick="hitBoss(event)">👾</div>
             
-            <div>
-                <button id="btn-wheel" class="wheel-btn" onclick="openWheel()">🎰 Крутить колесо</button>
-            </div>
+            <button id="btn-wheel" class="action-btn" onclick="openWheel()">🎰 Крутить колесо</button>
+            <button id="btn-ad" class="action-btn ad-btn" onclick="showRewardedAd()">📺 Реклама за х2 Урон</button>
 
             <div class="stats">
-                Урон: <span id="click-power">1.0</span> (Шанс крита: <span id="crit-chance">0</span>%) <br>
+                Урон: <span id="click-power">1.0</span> (Крит: <span id="crit-chance">0</span>%) <br>
                 Автоурон: <span id="auto-power">0.0</span>/сек <br>
                 <span class="sword-stat">Бонус меча: +<span id="weapon-bonus">0</span>%</span> <br>
                 <span class="buff-stat" id="active-buffs"></span>
             </div>
         </div>
 
+        <!-- Вкладка Магазин -->
         <div id="shop" class="content-section">
             <div class="shop-item">
-                <div><strong>Улучшить удар</strong><br><span style="font-size: 12px; color: #aaa;">+1 к базовому урону</span></div>
+                <div>
+                    <strong>Улучшить удар</strong><br>
+                    <span id="upgrade-text" style="font-size: 12px; color: #aaa;">+1 к базовому урону</span>
+                </div>
                 <button id="btn-upgrade" class="buy-btn" onclick="buyUpgrade()">Купить (10)</button>
             </div>
             <div class="shop-item">
-                <div><strong>Автокликер</strong><br><span style="font-size: 12px; color: #aaa;">+1 к автоурону</span></div>
+                <div>
+                    <strong>Автокликер</strong><br>
+                    <span id="auto-text" style="font-size: 12px; color: #aaa;">+1 к автоурону</span>
+                </div>
                 <button id="btn-auto" class="buy-btn" onclick="buyAuto()">Купить (50)</button>
             </div>
             <div class="shop-item crit">
@@ -316,14 +260,70 @@
             </div>
         </div>
 
+        <!-- Вкладка Задания -->
         <div id="quests" class="content-section">
             <div id="quest-list"></div>
+        </div>
+
+        <!-- Вкладка Испытания -->
+        <div id="trials" class="content-section">
+            <div class="trial-box">
+                <h3 style="color: #ffcc00; margin-top: 0;">Испытание: Золотой Идол</h3>
+                <p style="font-size: 14px; color: #ccc;">Убейте босса за 15 секунд и получите супер-бонус!</p>
+                <button id="btn-trial" class="action-btn" style="background: linear-gradient(45deg, #ffcc00, #ff9900); color: #000;" onclick="startTrial()">Начать испытание</button>
+                <div id="trial-status" style="font-size: 16px; font-weight: bold; margin-top: 10px; color: #00ffcc;"></div>
+            </div>
         </div>
     </div>
 
     <audio id="bgm" src="bgm_clicker.mp3" loop></audio>
 
     <script>
+        // --- ИНСТРУКЦИЯ (3 СЕКУНДЫ) ---
+        if (!localStorage.getItem('perksInstructionSeen')) {
+            let btn = document.getElementById('perks-close-btn');
+            let timer = 3;
+            let interval = setInterval(() => {
+                timer--;
+                if (timer > 0) {
+                    btn.innerText = `Ждите (${timer})...`;
+                } else {
+                    clearInterval(interval);
+                    btn.innerText = "Играть";
+                    btn.disabled = false;
+                }
+            }, 1000);
+        } else {
+            document.getElementById('perks-instruction-modal').style.display = 'none';
+        }
+
+        function closePerksInstruction() {
+            document.getElementById('perks-instruction-modal').style.display = 'none';
+            localStorage.setItem('perksInstructionSeen', 'true');
+        }
+
+        // --- ИНИЦИАЛИЗАЦИЯ SDK ---
+        let ysdk;
+        try { YaGames.init().then(sdk => { ysdk = sdk; }); } catch(e) { console.log("Локальный режим"); }
+
+        function showRewardedAd() {
+            if (!ysdk) {
+                clickBuffMultiplier = 2;
+                setTimeout(() => { clickBuffMultiplier = 1; updateUI(); }, 30000);
+                showModal("(Тест) Вы получили х2 урон на 30 секунд!", "НАГРАДА!");
+                return;
+            }
+            ysdk.adv.showRewardedVideo({
+                callbacks: {
+                    onRewarded: () => {
+                        clickBuffMultiplier = 2;
+                        setTimeout(() => { clickBuffMultiplier = 1; updateUI(); }, 30000);
+                        showModal("Вы посмотрели рекламу и получили х2 урон на 30 секунд!", "НАГРАДА!");
+                    }
+                }
+            });
+        }
+
         const bosses = [
             { name: 'Слизь', hp: 100, emoji: '👾' },
             { name: 'Скелет', hp: 500, emoji: '💀' },
@@ -343,48 +343,54 @@
             critCost: 500, critChance: 0,
             bossIndex: 0, bossHp: bosses[0].hp,
             totalClicks: 0, totalUpgrades: 0, bgmVolume: 0.3,
-            wheelCooldown: 0,
-            quests: [
-                { id: 'q1', text: 'Сделать 50 кликов', target: 50, reward: 100, done: false, claimed: false, type: 'clicks' },
-                { id: 'q2', text: 'Заработать 1000 очков', target: 1000, reward: 250, done: false, claimed: false, type: 'score' },
-                { id: 'q3', text: 'Купить 2 улучшения', target: 2, reward: 150, done: false, claimed: false, type: 'upgrades' },
-                { id: 'q4', text: 'Убить 2 боссов', target: 2, reward: 500, done: false, claimed: false, type: 'bosses' },
-                { id: 'q5', text: 'Сделать 300 кликов', target: 300, reward: 1000, done: false, claimed: false, type: 'clicks' }
-            ]
+            wheelEndTime: 0, trialEndTime: 0, trialCooldownEndTime: 0, isTrialActive: false,
+            quests: [],
+            dragonCdEnd: 0, dragonActiveEnd: 0,
+            alienCdEnd: 0, alienActiveEnd: 0,
+            passives: { zombie: false, robot: false, demon: false, ice: false, knight: false }
         };
 
-        if (localStorage.getItem('clickerSaveV5')) {
-            let saved = JSON.parse(localStorage.getItem('clickerSaveV5'));
+        if (localStorage.getItem('clickerSaveV10')) {
+            let saved = JSON.parse(localStorage.getItem('clickerSaveV10'));
             state = { ...state, ...saved };
+            if (!state.passives) state.passives = { zombie: false, robot: false, demon: false, ice: false, knight: false };
+            if (!state.quests || !Array.isArray(state.quests)) state.quests = [];
         }
 
         let clickBuffMultiplier = 1;
         let autoBuffMultiplier = 1;
         let clickBuffTimer = null;
         let autoBuffTimer = null;
+        let trialBoss = null;
+        let originalBossHp = 0;
+        let modalTimer = null;
 
         const scoreEl = document.getElementById('score');
+        const scoreContainer = document.getElementById('score-container');
         const clickPowerEl = document.getElementById('click-power');
         const autoPowerEl = document.getElementById('auto-power');
         const weaponBonusEl = document.getElementById('weapon-bonus');
         const critChanceEl = document.getElementById('crit-chance');
         const activeBuffsEl = document.getElementById('active-buffs');
-        
         const bossNameEl = document.getElementById('boss-name');
         const bossEl = document.getElementById('boss');
         const hpBarEl = document.getElementById('hp-bar');
         const hpTextEl = document.getElementById('hp-text');
         const gameContainer = document.getElementById('game-container');
-        
         const btnUpgrade = document.getElementById('btn-upgrade');
         const btnAuto = document.getElementById('btn-auto');
         const btnWeapon = document.getElementById('btn-weapon');
         const btnCrit = document.getElementById('btn-crit');
         const btnWheel = document.getElementById('btn-wheel');
+        const btnTrial = document.getElementById('btn-trial');
+        const trialStatus = document.getElementById('trial-status');
         const questList = document.getElementById('quest-list');
-        
+        const skillsContainer = document.getElementById('skills-container');
         const bgm = document.getElementById('bgm');
         const volumeSlider = document.getElementById('volume-slider');
+        const upgradeTextEl = document.getElementById('upgrade-text');
+        const autoTextEl = document.getElementById('auto-text');
+        const modalCloseBtn = document.getElementById('modal-close-btn');
 
         bgm.volume = state.bgmVolume;
         volumeSlider.value = state.bgmVolume;
@@ -397,85 +403,352 @@
         let musicStarted = false;
         document.addEventListener('click', function startMusic() {
             if (!musicStarted) {
-                bgm.play().catch(e => console.log("Ошибка музыки:", e));
+                bgm.play().catch(e => console.log("Ошибка музыки"));
                 musicStarted = true;
                 document.removeEventListener('click', startMusic);
             }
         });
 
-        function showModal(text, title = "ПОБЕДА!") {
+        function showModal(text, title = "ПОБЕДА!", lockSeconds = 0) {
             document.getElementById('modal-title').innerText = title;
             document.getElementById('modal-text').innerHTML = text;
             document.getElementById('victory-modal').style.display = 'flex';
-        }
-        function closeModal() { document.getElementById('victory-modal').style.display = 'none'; }
 
-        function closeInstruction() {
-            document.getElementById('instruction-modal').style.display = 'none';
-            startRoulette(); // После инструкции запускаем
+            if (modalTimer) clearInterval(modalTimer);
+
+            if (lockSeconds > 0) {
+                modalCloseBtn.disabled = true;
+                let timeLeft = lockSeconds;
+                modalCloseBtn.innerText = `Ждите (${timeLeft})...`;
+                modalTimer = setInterval(() => {
+                    timeLeft--;
+                    if (timeLeft > 0) {
+                        modalCloseBtn.innerText = `Ждите (${timeLeft})...`;
+                    } else {
+                        clearInterval(modalTimer);
+                        modalCloseBtn.innerText = "Продолжить";
+                        modalCloseBtn.disabled = false;
+                    }
+                }, 1000);
+            } else {
+                modalCloseBtn.innerText = "Продолжить";
+                modalCloseBtn.disabled = false;
+            }
         }
+
+        function closeModal() { 
+            document.getElementById('victory-modal').style.display = 'none'; 
+            if (modalTimer) clearInterval(modalTimer);
+        }
+        function closeInstruction() { document.getElementById('instruction-modal').style.display = 'none'; startRoulette(); }
         function closeWheelModal() { document.getElementById('wheel-modal').style.display = 'none'; }
+
+        function getUpgradeValue() {
+            let idx = state.bossIndex;
+            if (idx === 0) return 1;
+            if (idx === 1) return 2;
+            if (idx === 2) return 3;
+            if (idx === 3) return 4;
+            if (idx === 4) return 5;
+            if (idx === 5) return 10;
+            if (idx === 6) return 100;
+            if (idx === 7) return 200;
+            if (idx === 8) return 400;
+            if (idx === 9) return 800;
+            return 1000;
+        }
 
         function getBaseClickDamage() {
             let weaponMult = 1 + (state.weaponLevel * 0.25);
-            return state.clickPower * weaponMult * clickBuffMultiplier;
+            let knightMult = state.passives.knight ? 1.5 : 1;
+            let dragonMult = (Date.now() < state.dragonActiveEnd) ? 3 : 1;
+            let dmg = state.clickPower * weaponMult * knightMult * clickBuffMultiplier * dragonMult;
+            return isNaN(dmg) ? 1 : dmg;
         }
 
         function getBaseAutoDamage() {
             let weaponMult = 1 + (state.weaponLevel * 0.25);
-            return state.autoPower * weaponMult * autoBuffMultiplier;
+            let zombieMult = state.passives.zombie ? 1.1 : 1;
+            let dmg = state.autoPower * weaponMult * zombieMult * autoBuffMultiplier;
+            return isNaN(dmg) ? 0 : dmg;
         }
 
-        function updateUI() {
-            scoreEl.innerText = Math.floor(state.score);
-            clickPowerEl.innerText = getBaseClickDamage().toFixed(1);
-            autoPowerEl.innerText = getBaseAutoDamage().toFixed(1);
-            weaponBonusEl.innerText = state.weaponLevel * 25;
-            critChanceEl.innerText = state.critChance;
-            
-            let buffsText = [];
-            if (clickBuffMultiplier > 1) buffsText.push("🔥 x2 Урон");
-            if (autoBuffMultiplier > 1) buffsText.push("⚡ x2 Авто");
-            activeBuffsEl.innerText = buffsText.length > 0 ? `[ ${buffsText.join(" | ")} ]` : "";
+        function getScoreMultiplier() {
+            return (Date.now() < state.alienActiveEnd) ? 2 : 1;
+        }
 
-            btnUpgrade.innerText = `Купить (${Math.floor(state.upgradeCost)})`;
-            btnUpgrade.disabled = state.score < state.upgradeCost;
-            btnAuto.innerText = `Купить (${Math.floor(state.autoCost)})`;
-            btnAuto.disabled = state.score < state.autoCost;
-            btnCrit.innerText = `Купить (${Math.floor(state.critCost)})`;
-            btnCrit.disabled = state.score < state.critCost || state.critChance >= 100;
-            btnWeapon.innerText = `Купить (${Math.floor(state.weaponCost)})`;
-            btnWeapon.disabled = state.score < state.weaponCost;
+        function renderSkills() {
+            let now = Date.now();
+            let html = '';
 
-            if (state.bossIndex >= bosses.length) {
-                bossNameEl.innerText = "ИГРА ПРОЙДЕНА!";
-                bossEl.innerText = "🏆";
-                hpBarEl.style.width = "0%";
-                hpTextEl.innerText = "Вы спасли мир!";
-                bossEl.onclick = null;
-                btnWheel.disabled = true;
+            if (state.bossIndex > 3 || state.dragonCdEnd > 0) {
+                let cd = Math.max(0, state.dragonCdEnd - now);
+                let active = now < state.dragonActiveEnd;
+                let cdSec = Math.ceil(cd / 1000);
+                html += `<div class="skill-btn unlocked ${cd > 0 ? 'disabled' : ''}" onclick="useDragon()" title="Ярость Дракона">
+                            🐉 ${cd > 0 ? `<div class="skill-cd">${cdSec}</div>` : ''}
+                            ${active ? `<div class="skill-cd" style="background:rgba(255,0,0,0.3)">${Math.ceil((state.dragonActiveEnd-now)/1000)}</div>` : ''}
+                         </div>`;
+            }
+
+            if (state.bossIndex > 6 || state.alienCdEnd > 0) {
+                let cd = Math.max(0, state.alienCdEnd - now);
+                let active = now < state.alienActiveEnd;
+                let cdSec = Math.ceil(cd / 1000);
+                html += `<div class="skill-btn unlocked ${cd > 0 ? 'disabled' : ''}" onclick="useAlien()" title="х2 Очки">
+                            👽 ${cd > 0 ? `<div class="skill-cd">${cdSec}</div>` : ''}
+                            ${active ? `<div class="skill-cd" style="background:rgba(0,255,0,0.3)">${Math.ceil((state.alienActiveEnd-now)/1000)}</div>` : ''}
+                         </div>`;
+            }
+
+            if (state.passives.robot) html += `<div class="skill-btn unlocked" title="Робо-глаз">🤖</div>`;
+            if (state.passives.zombie) html += `<div class="skill-btn unlocked" title="Мозги">🧠</div>`;
+            if (state.passives.knight) html += `<div class="skill-btn unlocked" title="Меч Рыцаря">🛡️</div>`;
+            if (state.passives.demon) html += `<div class="skill-btn unlocked" title="Демоническая метка">😈</div>`;
+            if (state.passives.ice) html += `<div class="skill-btn unlocked" title="Ледяной удар">🧊</div>`;
+
+            skillsContainer.innerHTML = html;
+        }
+
+        function useDragon() {
+            if (Date.now() < state.dragonCdEnd) return;
+            state.dragonCdEnd = Date.now() + 300000;
+            state.dragonActiveEnd = Date.now() + 10000;
+            updateUI();
+        }
+
+        function useAlien() {
+            if (Date.now() < state.alienCdEnd) return;
+            state.alienCdEnd = Date.now() + 180000;
+            state.alienActiveEnd = Date.now() + 15000;
+            updateUI();
+        }
+
+        let demonEventActive = false;
+        let demonClicks = 0;
+        let demonTimer = null;
+
+        function triggerDemonEvent() {
+            if (demonEventActive || state.bossIndex >= bosses.length) return;
+            demonEventActive = true;
+            demonClicks = 0;
+            spawnDemonCircle();
+            demonTimer = setTimeout(() => {
+                if (demonEventActive) {
+                    demonEventActive = false;
+                    document.querySelectorAll('.osu-circle').forEach(el => el.remove());
+                    showModal("Демон насмехается над вами!", "ПРОВАЛ");
+                }
+            }, 5000);
+        }
+
+        function spawnDemonCircle() {
+            if (demonClicks >= 5) {
+                clearTimeout(demonTimer);
+                demonEventActive = false;
+                let maxHp = bosses[state.bossIndex].hp;
+                let dmg = maxHp * 0.1;
+                state.bossHp -= dmg;
+                
+                let scoreGain = dmg * getScoreMultiplier();
+                state.score += scoreGain;
+                
+                checkBossDeath();
+                updateUI();
+                showModal(`Вы кликнули все метки! Демон получил урон: -${Math.floor(dmg)} HP<br>Вы заработали <b>${Math.floor(scoreGain)} очков</b>!`, "УСПЕХ");
                 return;
             }
 
-            let boss = bosses[state.bossIndex];
-            bossNameEl.innerText = `Уровень ${state.bossIndex + 1}: ${boss.name}`;
-            bossEl.innerText = boss.emoji;
-            let percent = (state.bossHp / boss.hp) * 100;
-            hpBarEl.style.width = Math.max(0, percent) + '%';
-            hpTextEl.innerText = `${Math.floor(state.bossHp)} / ${boss.hp} HP`;
+            let el = document.createElement('div');
+            el.className = 'osu-circle';
+            el.innerText = '👁️';
+            let rect = gameContainer.getBoundingClientRect();
+            let x = rect.left + Math.random() * (rect.width - 60);
+            let y = rect.top + Math.random() * (rect.height - 60);
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            
+            el.onclick = (e) => {
+                e.stopPropagation();
+                el.remove();
+                demonClicks++;
+                spawnDemonCircle();
+            };
+            document.body.appendChild(el);
+        }
 
-            if (state.wheelCooldown > 0) {
-                btnWheel.disabled = true;
-                let mins = Math.floor(state.wheelCooldown / 60);
-                let secs = state.wheelCooldown % 60;
-                btnWheel.innerText = `⏳ ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        function scheduleIceGolem() {
+            let delay = (5 * 60000) + Math.random() * (10 * 60000);
+            setTimeout(() => {
+                if (state.passives.ice && state.bossHp > 0 && state.bossIndex < bosses.length) {
+                    let dmgPercent = 0.02 + Math.random() * 0.03;
+                    let maxHp = bosses[state.bossIndex].hp;
+                    let dmg = maxHp * dmgPercent; 
+                    state.bossHp -= dmg;
+                    bossEl.classList.add('ice-blast-anim');
+                    setTimeout(() => bossEl.classList.remove('ice-blast-anim'), 500);
+                    checkBossDeath();
+                    updateUI();
+                }
+                scheduleIceGolem();
+            }, delay);
+        }
+
+        if (state.passives.demon) setInterval(() => { if(Math.random() < 0.3) triggerDemonEvent(); }, 60000); 
+        if (state.passives.ice) scheduleIceGolem();
+
+        function generateQuest() {
+            const types = ['clicks', 'score', 'upgrades', 'bosses'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            let text, target, reward, startVal, currentType;
+            let level = (state.bossIndex || 0) + 1;
+
+            if (type === 'clicks') {
+                target = 50 + level * 20;
+                text = `Сделать ${target} кликов`;
+                startVal = state.totalClicks; currentType = 'totalClicks';
+            } else if (type === 'score') {
+                target = 500 * level;
+                text = `Заработать ${target} очков`;
+                startVal = state.score; currentType = 'score';
+            } else if (type === 'upgrades') {
+                target = 1 + Math.floor(level / 2);
+                text = `Купить ${target} улучшений`;
+                startVal = state.totalUpgrades; currentType = 'totalUpgrades';
             } else {
-                btnWheel.disabled = false;
-                btnWheel.innerText = `🎰 Крутить колесо`;
+                target = 1;
+                text = `Убить босса`;
+                startVal = state.bossIndex; currentType = 'bossIndex';
             }
 
-            renderQuests();
-            saveGame();
+            let powerBase = (state.clickPower * 10 + state.autoPower * 60) * level;
+            reward = Math.floor(powerBase * 5 + 1000 + (Math.random() * 500));
+            let cdMins = reward > 50000 ? 10 : (reward > 15000 ? 6 : (reward > 5000 ? 3 : 1));
+
+            return { id: 'q' + Date.now() + Math.random(), text, target, reward, done: false, claimed: false, type, startVal, currentType, cdMins, cooldownEndTime: 0 };
+        }
+
+        if (state.quests.length === 0) {
+            for(let i=0; i<3; i++) state.quests.push(generateQuest());
+        }
+
+        function updateUI() {
+            try {
+                scoreEl.innerText = Math.floor(state.score);
+                if (state.score < 0) {
+                    scoreContainer.classList.add('negative');
+                } else {
+                    scoreContainer.classList.remove('negative');
+                }
+                
+                clickPowerEl.innerText = getBaseClickDamage().toFixed(1);
+                autoPowerEl.innerText = getBaseAutoDamage().toFixed(1);
+                weaponBonusEl.innerText = state.weaponLevel * 25;
+                critChanceEl.innerText = state.critChance;
+                
+                let upgValue = getUpgradeValue();
+                upgradeTextEl.innerText = `+${upgValue} к базовому урону`;
+                autoTextEl.innerText = `+${upgValue} к автоурону`;
+
+                let buffsText = [];
+                if (clickBuffMultiplier > 1) buffsText.push("🔥 x2");
+                if (autoBuffMultiplier > 1) buffsText.push("⚡ x2");
+                if (Date.now() < state.dragonActiveEnd) buffsText.push("🐉 x3 Урон");
+                if (Date.now() < state.alienActiveEnd) buffsText.push("👽 x2 Очки");
+                activeBuffsEl.innerText = buffsText.length > 0 ? `[ ${buffsText.join(" | ")} ]` : "";
+
+                btnUpgrade.innerText = `Купить (${Math.floor(state.upgradeCost)})`;
+                btnUpgrade.disabled = state.score < state.upgradeCost;
+                btnAuto.innerText = `Купить (${Math.floor(state.autoCost)})`;
+                btnAuto.disabled = state.score < state.autoCost;
+                btnCrit.innerText = `Купить (${Math.floor(state.critCost)})`;
+                btnCrit.disabled = state.score < state.critCost || state.critChance >= 100;
+                btnWeapon.innerText = `Купить (${Math.floor(state.weaponCost)})`;
+                btnWeapon.disabled = state.score < state.weaponCost;
+
+                let now = Date.now();
+                if (state.wheelEndTime > now) {
+                    btnWheel.disabled = true;
+                    let remaining = Math.ceil((state.wheelEndTime - now) / 1000);
+                    let mins = Math.floor(remaining / 60);
+                    let secs = remaining % 60;
+                    btnWheel.innerText = `⏳ ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                } else {
+                    btnWheel.disabled = false;
+                    btnWheel.innerText = `🎰 Крутить колесо`;
+                }
+
+                if (state.isTrialActive) {
+                    if (now > state.trialEndTime) {
+                        state.isTrialActive = false;
+                        state.bossHp = originalBossHp; 
+                        trialStatus.innerText = "Провал! Время вышло. Босс вернулся.";
+                        trialStatus.style.color = "#ff3333";
+                        btnTrial.disabled = false;
+                        btnTrial.innerText = "Начать испытание";
+                        bossNameEl.classList.remove('trial-active-boss');
+                        bossEl.classList.remove('trial-active-emoji');
+                        hpBarEl.classList.remove('trial-hp-bar');
+                    } else {
+                        let remaining = Math.ceil((state.trialEndTime - now) / 1000);
+                        trialStatus.innerText = `Осталось: ${remaining} сек. Убейте Идола!`;
+                        trialStatus.style.color = "#ffcc00";
+                        btnTrial.disabled = true;
+                        btnTrial.innerText = "Идет испытание...";
+                    }
+                } else {
+                    if (state.trialCooldownEndTime > now) {
+                        btnTrial.disabled = true;
+                        let remaining = Math.ceil((state.trialCooldownEndTime - now) / 1000);
+                        let mins = Math.floor(remaining / 60);
+                        let secs = remaining % 60;
+                        trialStatus.innerText = `Перезарядка: ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                        trialStatus.style.color = "#aaa";
+                        btnTrial.innerText = "Испытание недоступно";
+                    } else {
+                        btnTrial.disabled = false;
+                        trialStatus.innerText = "";
+                        btnTrial.innerText = "Начать испытание";
+                    }
+                }
+
+                if (state.bossIndex >= bosses.length && !state.isTrialActive) {
+                    bossNameEl.innerText = "ИГРА ПРОЙДЕНА!";
+                    bossEl.innerText = "🏆";
+                    hpBarEl.style.width = "0%";
+                    hpTextEl.innerText = "Вы спасли мир!";
+                    bossEl.onclick = null;
+                    btnWheel.disabled = true;
+                    btnTrial.disabled = true;
+                    return;
+                }
+
+                if (state.isTrialActive && trialBoss) {
+                    bossNameEl.innerText = `ИСПЫТАНИЕ: ${trialBoss.name}`;
+                    bossEl.innerText = trialBoss.emoji;
+                    let percent = (state.bossHp / trialBoss.hp) * 100;
+                    hpBarEl.style.width = Math.max(0, percent) + '%';
+                    hpTextEl.innerText = `${Math.floor(state.bossHp)} / ${trialBoss.hp} HP`;
+                    bossNameEl.classList.add('trial-active-boss');
+                    bossEl.classList.add('trial-active-emoji');
+                    hpBarEl.classList.add('trial-hp-bar');
+                } else {
+                    bossNameEl.classList.remove('trial-active-boss');
+                    bossEl.classList.remove('trial-active-emoji');
+                    hpBarEl.classList.remove('trial-hp-bar');
+                    let boss = bosses[state.bossIndex];
+                    bossNameEl.innerText = `Уровень ${state.bossIndex + 1}: ${boss.name}`;
+                    bossEl.innerText = boss.emoji;
+                    let percent = (state.bossHp / boss.hp) * 100;
+                    hpBarEl.style.width = Math.max(0, percent) + '%';
+                    hpTextEl.innerText = `${Math.floor(state.bossHp)} / ${boss.hp} HP`;
+                }
+
+                renderSkills();
+                checkQuests();
+                renderQuests();
+                saveGame();
+            } catch(e) { console.error(e); }
         }
 
         function switchTab(tabId, btn) {
@@ -486,37 +759,42 @@
         }
 
         function hitBoss(e) {
-            if (state.bossIndex >= bosses.length) return;
+            if (state.bossIndex >= bosses.length && !state.isTrialActive) return;
             
             let damage = getBaseClickDamage();
             let isCrit = Math.random() * 100 < state.critChance;
             
             if (isCrit) damage *= 5;
 
+            if (state.passives.robot && Math.random() < 0.03) {
+                let laserDmg = getBaseClickDamage() * 5;
+                damage += laserDmg;
+                createFloatingText(e, laserDmg, false, "ЛАЗЕР!");
+            }
+
             state.totalClicks++;
             state.bossHp -= damage;
-            state.score += damage;
+            let scoreGain = damage * getScoreMultiplier();
+            state.score += scoreGain;
             
             createFloatingText(e, damage, isCrit);
-            
             if (isCrit) triggerMiniShake();
             
             checkBossDeath();
-            checkQuests();
             updateUI();
         }
 
-        function createFloatingText(e, damage, isCrit) {
-            let x = e.clientX;
-            let y = e.clientY;
+        function createFloatingText(e, damage, isCrit, prefix = "") {
+            let x = e.clientX || (window.innerWidth/2);
+            let y = e.clientY || (window.innerHeight/2);
             
             let el = document.createElement('div');
             el.className = `floating-damage ${isCrit ? 'crit' : 'normal'}`;
-            el.innerText = `-${damage.toFixed(1)}${isCrit ? ' КРИТ!' : ''}`;
+            el.innerText = `${prefix}-${damage.toFixed(1)}${isCrit ? ' КРИТ!' : ''}`;
             el.style.left = x + 'px';
             el.style.top = y + 'px';
+            if(prefix === "ЛАЗЕР!") el.style.color = "#00ffff";
             document.body.appendChild(el);
-            
             setTimeout(() => el.remove(), 800);
         }
 
@@ -526,46 +804,114 @@
             gameContainer.classList.add('shake-mini');
         }
 
-        function checkBossDeath() {
-            if (state.bossHp <= 0 && state.bossIndex < bosses.length) {
-                for(let i=0; i<10; i++) {
-                    let p = document.createElement('div');
-                    p.innerText = "✨";
-                    p.style.position = 'absolute';
-                    p.style.left = bossEl.getBoundingClientRect().left + 50 + 'px';
-                    p.style.top = bossEl.getBoundingClientRect().top + 50 + 'px';
-                    p.style.fontSize = '30px';
-                    p.style.pointerEvents = 'none';
-                    p.style.transition = 'all 1s ease-out';
-                    document.body.appendChild(p);
-                    setTimeout(() => {
-                        p.style.transform = `translate(${Math.random()*200-100}px, ${Math.random()*200-100}px) scale(0)`;
-                        p.style.opacity = 0;
-                    }, 10);
-                    setTimeout(() => p.remove(), 1000);
-                }
+        function grantBossReward(killedIndex) {
+            if (killedIndex === 0) { 
+                state.score += 1000; 
+                showModal("Слизь убита!<br><br>Вы получили <b>+1000 очков</b>.", "НАГРАДА", 2); 
+            }
+            else if (killedIndex === 1) { 
+                state.score += 2000; 
+                showModal("Скелет убит!<br><br>Вы получили <b>+2000 очков</b>.", "НАГРАДА", 2); 
+            }
+            else if (killedIndex === 2) { 
+                state.passives.zombie = true; 
+                showModal("Зомби убит!<br><br>Пассивный навык <b>«Мозги»</b>:<br>Увеличивает автоурон на <b>+10%</b> навсегда.", "НАГРАДА", 2); 
+            }
+            else if (killedIndex === 3) { 
+                showModal("Дракон убит!<br><br>Активный навык <b>«Ярость Дракона»</b>:<br>Утраивает (x3) ваш урон на 10 секунд. Перезарядка: 5 минут.", "НАГРАДА", 2); 
+            }
+            else if (killedIndex === 4) { 
+                state.passives.robot = true; 
+                showModal("Робот уничтожен!<br><br>Пассивный навык <b>«Робо-глаз»</b>:<br>Дает <b>3%</b> шанс при клике выстрелить лазером, наносящим <b>500%</b> урона от вашего клика.", "НАГРАДА", 2); 
+            }
+            else if (killedIndex === 5) { 
+                state.passives.demon = true; 
+                showModal("Демон изгнан!<br><br>Активный навык <b>«Демоническая метка»</b>:<br>Раз в 10-15 минут на экране появляются 5 кругов. Успейте кликнуть по всем за 5 секунд, чтобы снять 10% ХП босса.", "НАГРАДА", 2); 
+                setInterval(() => { if(Math.random() < 0.3) triggerDemonEvent(); }, 60000); 
+            }
+            else if (killedIndex === 6) { 
+                showModal("Инопланетянин убит!<br><br>Активный навык <b>«х2 Очки»</b>:<br>Удваивает получаемые очки на 15 секунд. Перезарядка: 3 минуты.", "НАГРАДА", 2); 
+            }
+            else if (killedIndex === 7) { 
+                state.passives.ice = true; 
+                showModal("Ледяной гигант повержен!<br><br>Пассивный навык <b>«Ледяной удар»</b>:<br>Раз в 5-15 минут автоматически бьет по боссу, нанося от 2% до 5% от его текущего здоровья.", "НАГРАДА", 2); 
+                scheduleIceGolem();
+            }
+            else if (killedIndex === 8) { 
+                state.passives.knight = true; 
+                showModal("Темный рыцарь пал!<br><br>Пассивный навык <b>«Меч Рыцаря»</b>:<br>Увеличивает ваш общий урон на <b>+50%</b> навсегда.", "НАГРАДА", 2); 
+            }
+        }
 
-                state.bossIndex++;
-                if (state.bossIndex < bosses.length) {
-                    state.bossHp = bosses[state.bossIndex].hp;
-                    showModal(`Вы одолели врага! На арену выходит новый босс: <br><br><span style="font-size:24px; color:#00ffcc; font-weight:bold;">${bosses[state.bossIndex].name}</span>`);
-                } else {
-                    showModal("Вы победили Финального Босса и спасли Неоновый мир!", "🏆 ТРИУМФ 🏆");
+        function checkBossDeath() {
+            if (state.bossHp <= 0) {
+                if (state.isTrialActive) {
+                    state.isTrialActive = false;
+                    state.bossHp = originalBossHp; 
+                    let rewardText = "";
+                    if(Math.random() > 0.5) {
+                        state.weaponLevel++;
+                        rewardText = "Вы получили бесплатный <b>Меч Героя (+25% урона)</b> навсегда!";
+                    } else {
+                        let bonus = state.score * 0.5 + 10000;
+                        state.score += bonus;
+                        rewardText = `Вы получили <b>${Math.floor(bonus)} очков</b>!`;
+                    }
+                    showModal(rewardText, "🏆 ИСПЫТАНИЕ ПРОЙДЕНО!", 2);
+                    state.trialCooldownEndTime = Date.now() + 180000;
+                    setTimeout(updateUI, 100);
+                } else if (state.bossIndex < bosses.length) {
+                    for(let i=0; i<10; i++) {
+                        let p = document.createElement('div');
+                        p.innerText = "✨";
+                        p.style.position = 'absolute';
+                        p.style.left = bossEl.getBoundingClientRect().left + 50 + 'px';
+                        p.style.top = bossEl.getBoundingClientRect().top + 50 + 'px';
+                        p.style.fontSize = '30px';
+                        p.style.pointerEvents = 'none';
+                        p.style.transition = 'all 1s ease-out';
+                        document.body.appendChild(p);
+                        setTimeout(() => {
+                            p.style.transform = `translate(${Math.random()*200-100}px, ${Math.random()*200-100}px) scale(0)`;
+                            p.style.opacity = 0;
+                        }, 10);
+                        setTimeout(() => p.remove(), 1000);
+                    }
+
+                    grantBossReward(state.bossIndex);
+                    state.bossIndex++;
+                    if (state.bossIndex < bosses.length) {
+                        state.bossHp = bosses[state.bossIndex].hp;
+                    } else {
+                        showModal("Вы победили Финального Босса и спасли Неоновый мир!", "🏆 ТРИУМФ 🏆", 2);
+                    }
                 }
             }
         }
 
-        // --- CS:GO РУЛЕТКА ---
-        function openWheel() {
-            if (state.wheelCooldown > 0 || state.bossIndex >= bosses.length) return;
+        function startTrial() {
+            if (state.isTrialActive || Date.now() < state.trialCooldownEndTime) return;
+            if (state.bossIndex >= bosses.length) return;
 
-            // Показываем инструкцию при первом клике
+            let baseHp = (getBaseClickDamage() * 30) + (getBaseAutoDamage() * 15) + 100;
+            trialBoss = { name: 'Золотой Идол', hp: Math.floor(baseHp), emoji: '🗿' };
+            originalBossHp = state.bossHp; 
+
+            state.isTrialActive = true;
+            state.trialEndTime = Date.now() + 15000; 
+            state.bossHp = trialBoss.hp; 
+            
+            switchTab('fight', document.querySelectorAll('.tab-btn')[0]); 
+            updateUI();
+        }
+
+        function openWheel() {
+            if (Date.now() < state.wheelEndTime || (state.bossIndex >= bosses.length && !state.isTrialActive)) return;
             if (!localStorage.getItem('wheelTutorialSeen')) {
                 document.getElementById('instruction-modal').style.display = 'flex';
                 localStorage.setItem('wheelTutorialSeen', 'true');
-                return; // Ждем закрытия инструкции
+                return; 
             }
-
             startRoulette();
         }
 
@@ -579,117 +925,175 @@
             resultText.innerText = "Крутим...";
             closeBtn.style.display = 'none';
 
-            // 1. Определяем выигрышный исход заранее
             let roll = Math.random() * 100;
             let winType = 'red';
             if (roll < 55) winType = 'red';
             else if (roll < 95) winType = 'black';
-            else winType = 'zero';
+            else if (roll < 99) winType = 'zero';
+            else winType = 'golden'; // 1%
 
-            // 2. Генерируем длинную ленту (например, 50 элементов)
             let items = [];
             for (let i = 0; i < 50; i++) {
                 let r = Math.random() * 100;
                 if (r < 55) items.push('red');
                 else if (r < 95) items.push('black');
-                else items.push('zero');
+                else if (r < 99) items.push('zero');
+                else items.push('golden');
             }
-
-            // 3. Жестко задаем выигрышный элемент (например, на позиции 45)
             let winIndex = 45;
             items[winIndex] = winType;
 
-            // 4. Отрисовываем ленту
             strip.innerHTML = '';
             items.forEach(item => {
                 let el = document.createElement('div');
                 el.className = 'roulette-item';
-                if (item === 'red') { el.style.background = '#ff3333'; el.style.color = '#fff'; el.innerText = '🔴'; }
-                if (item === 'black') { el.style.background = '#222'; el.style.color = '#fff'; el.innerText = '⚫'; }
-                if (item === 'zero') { el.style.background = '#00ffcc'; el.style.color = '#1a1a2e'; el.innerText = '⚪'; }
+                if (item === 'red') { el.style.background = '#ff3333'; el.innerText = '🔴'; }
+                if (item === 'black') { el.style.background = '#222'; el.innerText = '⚫'; }
+                if (item === 'zero') { el.style.background = '#00ffcc'; el.innerText = '⚪'; }
+                if (item === 'golden') { el.style.background = '#ffcc00'; el.innerText = '🟡'; el.style.color = '#000';}
                 strip.appendChild(el);
             });
 
-            // 5. Сбрасываем позицию
             strip.style.transition = 'none';
             strip.style.transform = `translateX(0px)`;
-            void strip.offsetWidth; // Форсируем перерисовку
+            void strip.offsetWidth; 
 
-            // 6. Высчитываем позицию для остановки
-            // Ширина элемента 80px. Контейнер 400px (по центру).
-            // Нам нужно, чтобы winIndex оказался ровно по центру.
-            // Центр контейнера = 200px. Центр элемента = winIndex * 80 + 40.
-            // Смещение = (winIndex * 80 + 40) - 200.
-            let targetOffset = (winIndex * 80 + 40) - 200;
-            
-            // Добавляем немного рандома, чтобы останавливалось не в пиксель по центру
-            let randomOffset = (Math.random() * 40) - 20;
-            targetOffset += randomOffset;
-
-            // 7. Запускаем анимацию (4 секунды, быстро стартует, медленно тормозит)
+            let targetOffset = (winIndex * 80 + 40) - 200 + (Math.random() * 40 - 20);
             strip.style.transition = 'transform 4s cubic-bezier(0.1, 0.7, 0.1, 1)';
             strip.style.transform = `translateX(-${targetOffset}px)`;
 
-            // 8. Через 4 секунды показываем результат
             setTimeout(() => {
-                let boss = bosses[state.bossIndex];
-                let currentHp = state.bossHp;
+                let maxHp = state.isTrialActive ? trialBoss.hp : bosses[state.bossIndex].hp;
+                let scoreMult = getScoreMultiplier();
                 let resultMessage = "";
 
                 if (winType === 'red') {
-                    let heal = currentHp * 0.05;
+                    let heal = maxHp * 0.10;
                     state.bossHp += heal;
-                    if (state.bossHp > boss.hp) state.bossHp = boss.hp;
-                    resultMessage = `<span style="color:#ff3333;">🔴 КРАСНОЕ! Босс вылечился на +5% HP</span>`;
+                    if (state.bossHp > maxHp) state.bossHp = maxHp;
+                    let scoreLoss = heal * scoreMult;
+                    state.score -= scoreLoss;
+                    resultMessage = `<span style="color:#ff3333;">🔴 КРАСНОЕ! Босс вылечился на 10% HP.<br>Вы потеряли ${Math.floor(scoreLoss)} очков!</span>`;
                 } else if (winType === 'black') {
-                    let dmg = currentHp * 0.10;
+                    let dmg = maxHp * 0.15;
                     state.bossHp -= dmg;
-                    resultMessage = `<span style="color:#fff;">⚫ ЧЕРНОЕ! Босс потерял -10% HP</span>`;
+                    let scoreGain = dmg * scoreMult;
+                    state.score += scoreGain;
+                    resultMessage = `<span style="color:#fff;">⚫ ЧЕРНОЕ! Босс потерял 15% HP.<br>Вы получили ${Math.floor(scoreGain)} очков!</span>`;
                 } else if (winType === 'zero') {
-                    let dmg = currentHp * 0.50;
+                    let dmgPercent = 0.30 + Math.random() * 0.40;
+                    let dmg = maxHp * dmgPercent;
                     state.bossHp -= dmg;
-                    resultMessage = `<span style="color:#00ffcc;">⚪ ЗЕРО! ДЖЕКПОТ! Босс потерял -50% HP!</span>`;
+                    let scoreGain = dmg * scoreMult;
+                    state.score += scoreGain;
+                    resultMessage = `<span style="color:#00ffcc;">⚪ ЗЕРО! Босс потерял ${Math.floor(dmgPercent*100)}% HP!<br>Вы получили ${Math.floor(scoreGain)} очков!</span>`;
+                } else if (winType === 'golden') {
+                    resultMessage = `<span style="color:#ffcc00;">🟡 ЗОЛОТО! Запуск мини-игры...</span>`;
+                    document.getElementById('heads-tails-modal').style.display = 'flex';
+                    document.getElementById('wheel-close-btn').style.display = 'none';
+                    
+                    // БЛОКИРОВКА КНОПОК НА 2 СЕКУНДЫ
+                    let btnH = document.getElementById('btn-coin-heads');
+                    let btnT = document.getElementById('btn-coin-tails');
+                    let btnC = document.getElementById('btn-coin-cancel');
+
+                    btnH.disabled = true; btnT.disabled = true; btnC.disabled = true;
+                    
+                    let originalH = btnH.innerText;
+                    let originalT = btnT.innerText;
+                    let originalC = btnC.innerText;
+
+                    let timeLeft = 2;
+                    btnH.innerText = `Ждите (${timeLeft})...`;
+                    btnT.innerText = `Ждите (${timeLeft})...`;
+                    btnC.innerText = `Ждите (${timeLeft})...`;
+
+                    let coinInterval = setInterval(() => {
+                        timeLeft--;
+                        if (timeLeft > 0) {
+                            btnH.innerText = `Ждите (${timeLeft})...`;
+                            btnT.innerText = `Ждите (${timeLeft})...`;
+                            btnC.innerText = `Ждите (${timeLeft})...`;
+                        } else {
+                            clearInterval(coinInterval);
+                            btnH.innerText = originalH;
+                            btnT.innerText = originalT;
+                            btnC.innerText = originalC;
+                            btnH.disabled = false; btnT.disabled = false; btnC.disabled = false;
+                        }
+                    }, 1000);
                 }
 
                 resultText.innerHTML = resultMessage;
-                closeBtn.style.display = 'inline-block';
-
-                checkBossDeath();
-                updateUI();
-
-                // Ставим кулдаун 5 минут (300 секунд)
-                state.wheelCooldown = 300;
-                saveGame();
                 
-                let cdInterval = setInterval(() => {
-                    state.wheelCooldown--;
+                if (winType !== 'golden') {
+                    closeBtn.style.display = 'inline-block';
+                    checkBossDeath();
                     updateUI();
-                    if (state.wheelCooldown <= 0) {
-                        clearInterval(cdInterval);
-                        updateUI();
-                    }
-                }, 1000);
-
+                    state.wheelEndTime = Date.now() + 300000; 
+                    saveGame();
+                }
             }, 4000);
+        }
+
+        function playHeadsTails(choice) {
+            document.getElementById('heads-tails-modal').style.display = 'none';
+            let resultText = document.getElementById('wheel-result-text');
+            let closeBtn = document.getElementById('wheel-close-btn');
+            
+            let isHeads = Math.random() < 0.5; 
+            let maxHp = state.isTrialActive ? trialBoss.hp : bosses[state.bossIndex].hp;
+            let scoreMult = getScoreMultiplier();
+            
+            if (isHeads) {
+                let dmg = maxHp * 0.60;
+                state.bossHp -= dmg;
+                let scoreGain = dmg * scoreMult;
+                state.score += scoreGain;
+                resultText.innerHTML += `<br><br><span style="color:#00ffcc;">🦅 ОРЕЛ! Босс потерял 60% HP.<br>Вы получили ${Math.floor(scoreGain)} очков!</span>`;
+            } else {
+                let heal = maxHp * 0.60;
+                state.bossHp += heal;
+                if (state.bossHp > maxHp) state.bossHp = maxHp;
+                let scoreLoss = heal * scoreMult;
+                state.score -= scoreLoss;
+                resultText.innerHTML += `<br><br><span style="color:#ff3333;">🪙 РЕШКА! Босс вылечился на 60% HP.<br>Вы потеряли ${Math.floor(scoreLoss)} очков!</span>`;
+            }
+            
+            closeBtn.style.display = 'inline-block';
+            checkBossDeath();
+            updateUI();
+            state.wheelEndTime = Date.now() + 300000; 
+            saveGame();
+        }
+
+        function cancelHeadsTails() {
+            document.getElementById('heads-tails-modal').style.display = 'none';
+            let resultText = document.getElementById('wheel-result-text');
+            let closeBtn = document.getElementById('wheel-close-btn');
+            resultText.innerHTML += `<br><br><span style="color:#aaa;">Вы отказались от мини-игры. Ничего не произошло.</span>`;
+            closeBtn.style.display = 'inline-block';
+            state.wheelEndTime = Date.now() + 300000; 
+            saveGame();
         }
 
         function buyUpgrade() {
             if (state.score >= state.upgradeCost) {
                 state.score -= state.upgradeCost;
-                state.clickPower++;
-                state.upgradeCost *= 1.6;
+                state.clickPower += getUpgradeValue();
+                state.upgradeCost = Math.floor(state.upgradeCost * 1.4); 
                 state.totalUpgrades++;
-                checkQuests(); updateUI();
+                updateUI();
             }
         }
 
         function buyAuto() {
             if (state.score >= state.autoCost) {
                 state.score -= state.autoCost;
-                state.autoPower++;
-                state.autoCost *= 1.8;
+                state.autoPower += getUpgradeValue();
+                state.autoCost = Math.floor(state.autoCost * 1.6);
                 state.totalUpgrades++;
-                checkQuests(); updateUI();
+                updateUI();
             }
         }
 
@@ -697,9 +1101,9 @@
             if (state.score >= state.critCost && state.critChance < 100) {
                 state.score -= state.critCost;
                 state.critChance += 2;
-                state.critCost *= 2;
+                state.critCost = Math.floor(state.critCost * 1.8);
                 state.totalUpgrades++;
-                checkQuests(); updateUI();
+                updateUI();
             }
         }
 
@@ -707,27 +1111,45 @@
             if (state.score >= state.weaponCost) {
                 state.score -= state.weaponCost;
                 state.weaponLevel++;
-                state.weaponCost *= 2.5;
+                state.weaponCost = Math.floor(state.weaponCost * 2.2);
                 state.totalUpgrades++;
-                checkQuests(); updateUI();
+                updateUI();
             }
         }
 
         function checkQuests() {
             state.quests.forEach(q => {
                 if (!q.done && !q.claimed) {
-                    if (q.type === 'clicks' && state.totalClicks >= q.target) q.done = true;
-                    if (q.type === 'score' && state.score >= q.target) q.done = true;
-                    if (q.type === 'upgrades' && state.totalUpgrades >= q.target) q.done = true;
-                    if (q.type === 'bosses' && state.bossIndex >= q.target) q.done = true;
+                    let diff = 0;
+                    if (q.currentType === 'totalClicks') diff = state.totalClicks - q.startVal;
+                    if (q.currentType === 'score') diff = state.score - q.startVal;
+                    if (q.currentType === 'totalUpgrades') diff = state.totalUpgrades - q.startVal;
+                    if (q.currentType === 'bossIndex') diff = state.bossIndex - q.startVal;
+
+                    if (diff >= q.target) q.done = true;
                 }
             });
         }
 
         function renderQuests() {
             questList.innerHTML = '';
-            state.quests.forEach(q => {
-                if (!q.claimed) {
+            let now = Date.now();
+
+            state.quests.forEach((q, index) => {
+                if (q.claimed && q.cooldownEndTime > 0) {
+                    if (now >= q.cooldownEndTime) {
+                        state.quests[index] = generateQuest();
+                        updateUI();
+                    } else {
+                        let remaining = Math.ceil((q.cooldownEndTime - now) / 1000);
+                        let mins = Math.floor(remaining / 60);
+                        let secs = remaining % 60;
+                        let div = document.createElement('div');
+                        div.className = 'quest-item';
+                        div.innerHTML = `<div style="color:#888; width:100%; text-align:center;">⏳ Генерация нового задания...<br><span style="font-size:14px; color:#ffcc00;">Осталось: ${mins}:${secs<10?'0':''}${secs}</span></div>`;
+                        questList.appendChild(div);
+                    }
+                } else if (!q.claimed) {
                     let div = document.createElement('div');
                     div.className = 'quest-item';
                     div.innerHTML = `
@@ -737,20 +1159,21 @@
                     questList.appendChild(div);
                 }
             });
-            if (questList.innerHTML === '') questList.innerHTML = '<p>Все задания выполнены!</p>';
         }
 
         function claimQuest(id) {
-            let quest = state.quests.find(q => q.id === id);
-            if (quest && quest.done && !quest.claimed) {
-                quest.claimed = true;
-                state.score += quest.reward;
+            let qIndex = state.quests.findIndex(q => q.id === id);
+            if (qIndex !== -1 && state.quests[qIndex].done && !state.quests[qIndex].claimed) {
+                state.score += state.quests[qIndex].reward;
+                state.quests[qIndex].claimed = true;
+                let cdMins = state.quests[qIndex].cdMins || 1;
+                state.quests[qIndex].cooldownEndTime = Date.now() + (cdMins * 60000);
                 updateUI();
             }
         }
 
         function saveGame() {
-            localStorage.setItem('clickerSaveV5', JSON.stringify(state));
+            localStorage.setItem('clickerSaveV10', JSON.stringify(state));
         }
 
         function spawnPowerUp() {
@@ -790,15 +1213,16 @@
         setTimeout(spawnPowerUp, 10000);
 
         setInterval(() => {
-            if (state.autoPower > 0 && state.bossIndex < bosses.length) {
+            if (state.autoPower > 0 && (state.bossIndex < bosses.length || state.isTrialActive)) {
                 let damage = getBaseAutoDamage();
-                state.score += damage;
+                state.score += damage * getScoreMultiplier();
                 state.bossHp -= damage;
                 checkBossDeath();
-                checkQuests();
                 updateUI();
             }
         }, 1000);
+
+        setInterval(updateUI, 1000);
 
         updateUI();
     </script>
